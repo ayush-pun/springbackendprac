@@ -1,10 +1,13 @@
-package com.Ecom1.demo;
+package com.Ecom1.demo.Model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 
 @Entity
 public class Product1 {
     @id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
     private String brand;
@@ -17,4 +20,8 @@ public class Product1 {
     private String imageName;
     private String imageType;
     private byte[] imageData;
+
+    public Product1(int i) {
+    this.id = id;
+    }
 }
