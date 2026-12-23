@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,7 +20,7 @@ public class Product1 {
     private String name;
     private String brand;
     private String description;
-    private String price;
+    private BigDecimal price;
     private String Category;
     private String available;
     private String releaseDate;
