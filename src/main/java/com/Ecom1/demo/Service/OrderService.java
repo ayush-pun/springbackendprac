@@ -12,15 +12,11 @@ import com.Ecom1.demo.Repo.ProductRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestPart;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -88,5 +84,39 @@ public class OrderService {
         );
 
         return response;
+    }
+
+    @Transactional
+    public List<OrderResponse> getAllProduct(){
+
+
+
+        List<Order> orders = orderRepo.findAll();
+        List<OrderResponse> orderResponses = new ArrayList<>();
+
+        for(Order order : orders){
+            List<OrderItemResponse> itemResponses = new ArrayList<>();
+
+            for(OrderItem orderItem : order.getOrderItems()){
+                OrderItemResponse orderItemResponse = new OrderItemResponse(
+                        orderItem.getProduct1().getName(),
+                        orderItem.getQuantity(),
+                        orderItem.getTotalPrice()
+                );
+                itemResponses.add(orderItemResponse);
+            }
+            OrderResponse orderResponse = new OrderResponse(
+                    order.getOrderId(),
+                    order.getCustomerName(),
+                    order.getEmail(),
+                    order.getStatus(),
+                    order.getOrderDate(),
+                    itemResponses
+            );
+            orderResponses.add(orderResponse);
+        }
+        return orderResponses;
+
+
     }
 }
