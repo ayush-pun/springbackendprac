@@ -4,11 +4,14 @@ import com.Ecom1.demo.Model.Order;
 import com.Ecom1.demo.Model.OrderItem;
 import com.Ecom1.demo.Model.Product1;
 import com.Ecom1.demo.Model.dto.OrderItemRequest;
+import com.Ecom1.demo.Model.dto.OrderItemResponse;
 import com.Ecom1.demo.Model.dto.OrderRequest;
 import com.Ecom1.demo.Model.dto.OrderResponse;
 import com.Ecom1.demo.Repo.OrderRepo;
 import com.Ecom1.demo.Repo.ProductRepo;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 
@@ -22,20 +25,24 @@ import java.util.UUID;
 
 @Service
 public class OrderService {
+    @Autowired
     private ProductRepo productRepo;
+    @Autowired
     private OrderRepo orderRepo;
 
+    @Transactional
     public OrderResponse placeOrder(OrderRequest orderRequest){
 
         Order order = new Order();
+        order.setOrderId(UUID.randomUUID().toString());
         order.setCustomerName(orderRequest.customerName());
         order.setEmail(orderRequest.email());
-        order.setOrderId(UUID.randomUUID().toString());
-        order.setOrderDate(LocalDate.from(LocalDateTime.now()));
         order.setStatus("PENDING");
+        order.setOrderDate(LocalDate.now());
+
 
         List<OrderItem> orderItems = new ArrayList<>();
-        BigDecimal totalAmount = 0;
+        BigDecimal totalAmount = BigDecimal.valueOf(0);
 
         for(OrderItemRequest OItems : orderRequest.items()){
             OrderItem orderItem = new OrderItem();
@@ -46,19 +53,40 @@ public class OrderService {
             orderItem.setQuantity(OItems.quantity());
             orderItem.setPrice(product1.getPrice());
 
-            orderItem.setOrder(order);
+            BigDecimal itemTotal = product1.getPrice()
+                    .multiply(BigDecimal.valueOf(OItems.quantity()));
 
+            orderItem.setTotalPrice(itemTotal);
+
+            // Accumulate the order's total amount
+            totalAmount = totalAmount.add(itemTotal);
+
+            orderItem.setOrder(order);
             orderItems.add(orderItem);
 
-            totalAmount = product1.getPrice().multiply(BigDecimal.valueOf(OItems.quantity()));
         }
-
         order.setOrderItems(orderItems);
-
         Order savedOrder = orderRepo.save(order);
 
+        List<OrderItemResponse> orderItemResponses = new ArrayList<>();
+        for(OrderItem item: savedOrder.getOrderItems()){
+            OrderItemResponse orderItemResponse = new OrderItemResponse(
+                    item.getProduct1().getName(),
+                    item.getQuantity(),
+                    item.getTotalPrice()
+            );
+            orderItemResponses.add(orderItemResponse);
+        }
 
+        OrderResponse response = new OrderResponse(
+                savedOrder.getOrderId(),
+                savedOrder.getCustomerName(),
+                savedOrder.getEmail(),
+                savedOrder.getStatus(),
+                savedOrder.getOrderDate(),
+                orderItemResponses
+        );
 
-
+        return response;
     }
 }
