@@ -12,5 +12,5 @@ public record OrderResponse(
         String status,
         LocalDate orderDate,
         List<OrderItemResponse> items
-) implements HttpStatusCode {
+){
 }

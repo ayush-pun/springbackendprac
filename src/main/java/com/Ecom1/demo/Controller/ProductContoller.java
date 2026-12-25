@@ -2,6 +2,7 @@ package com.Ecom1.demo.Controller;
 
 import com.Ecom1.demo.Model.Product1;
 import com.Ecom1.demo.Service.ProductService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +14,8 @@ import java.util.List;
 
 @RestController
 public class ProductContoller {
-    
+
+    @Autowired
     private ProductService productService;
     
     

@@ -4,6 +4,7 @@ import com.Ecom1.demo.Model.dto.OrderRequest;
 import com.Ecom1.demo.Model.dto.OrderResponse;
 import com.Ecom1.demo.Service.OrderService;
 import org.apache.catalina.LifecycleState;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.List;
 @RestController
 public class OrderController {
 
+    @Autowired
     private OrderService orderService;
 
     @PostMapping("/place/order")
