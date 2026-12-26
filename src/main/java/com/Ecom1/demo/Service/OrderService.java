@@ -62,7 +62,19 @@ public class OrderService {
 
         }
         order.setOrderItems(orderItems);
+        for (OrderItem item : orderItems) {
+            System.out.println("Product ID before saving: "
+                    + item.getProduct1().getId());
+        }
         Order savedOrder = orderRepo.save(order);
+
+        for (OrderItem item : savedOrder.getOrderItems()) {
+            System.out.println("OrderItem ID: " + item.getId());
+            System.out.println("Product ID: " +
+                    (item.getProduct1() == null
+                            ? "NULL"
+                            : item.getProduct1().getId()));
+        }
 
         List<OrderItemResponse> orderItemResponses = new ArrayList<>();
         for(OrderItem item: savedOrder.getOrderItems()){
